@@ -192,7 +192,7 @@
       const code=el.error&&el.error.code;
       if(code===2)return `خطأ شبكة أثناء تحميل ${name}`;
       if(code===3)return `تعذر فك ترميز ${name}`;
-      if(code===4)return `تعذر الوصول إلى ${name} (تأكد من وجوده في جذر المستودع)`;
+      if(code===4)return `تعذر الوصول إلى ${name} (تأكد من وجوده في نفس المجلد)`;
       return `تعذر تحميل ${name}`;
     };
 
