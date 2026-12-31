@@ -79,7 +79,7 @@
   <div class="sky-bg"></div><div class="galaxy-swirl"></div><canvas id="fxCanvas"></canvas>
   <button class="sound-btn" id="soundToggle" type="button" aria-label="الصوت">🔊</button>
 
-  <audio id="bgMusic" src="https://github.com/zjw6gcz68f-arch/my-anniversary/releases/download/v1.0/bg-music.mp3" loop preload="none"></audio>
+  <audio id="bgMusic" src="./bg-music.mp3" loop preload="metadata" playsinline></audio>
 
   <section class="lock-screen" id="lockScreen">
     <h1 class="lock-title">اكتب الرمز</h1><p class="lock-sub">اليوم اللي بدينا فيه</p>
@@ -110,7 +110,7 @@
       <button class="play-btn" id="playBtn" type="button">▶</button>
       <div class="player-note">شغّلها والقمر يدور لكِ</div>
       <div class="audio-status" id="audioStatus"></div>
-      <audio id="audioPlayer" src="https://github.com/zjw6gcz68f-arch/my-anniversary/releases/download/v1.0/song.mp3" crossorigin="anonymous" preload="metadata"></audio>
+      <audio id="audioPlayer" src="./song.mp3" preload="metadata" playsinline></audio>
     </section>
   </main>
 
@@ -188,6 +188,13 @@
 
     const playBtn=document.getElementById("playBtn"),vinyl=document.getElementById("vinyl"),progressFill=document.getElementById("progressFill"),progressBar=document.getElementById("progressBar"),currentTimeEl=document.getElementById("currentTime"),durationTimeEl=document.getElementById("durationTime");
     const fmt=s=>!isFinite(s)?"0:00":`${Math.floor(s/60)}:${Math.floor(s%60)<10?"0":""}${Math.floor(s%60)}`;
+    const mediaErrorMsg=(el,name)=>{
+      const code=el.error&&el.error.code;
+      if(code===2)return `خطأ شبكة أثناء تحميل ${name}`;
+      if(code===3)return `تعذر فك ترميز ${name}`;
+      if(code===4)return `تعذر الوصول إلى ${name} (تأكد من وجوده في جذر المستودع)`;
+      return `تعذر تحميل ${name}`;
+    };
 
     function updatePlayIcon(){
       const p=!audio.paused;
@@ -201,7 +208,8 @@
         bgMusic.pause();
         audioStatus.textContent="جاري التحميل...";
         audio.play().catch(()=>{
-          audioStatus.textContent="تعذر تشغيل song.mp3 — تحقق من رابط Release v1.0";
+          audioStatus.textContent=mediaErrorMsg(audio,"song.mp3");
+          updatePlayIcon();
         });
       }else{
         audio.pause();
@@ -225,10 +233,11 @@
       audioStatus.textContent="";
     });
     audio.addEventListener("error",()=>{
-      audioStatus.textContent="خطأ في تحميل song.mp3 من Release";
+      audioStatus.textContent=mediaErrorMsg(audio,"song.mp3");
+      updatePlayIcon();
     });
     bgMusic.addEventListener("error",()=>{
-      audioStatus.textContent="تعذر تحميل bg-music.mp3 من Release";
+      audioStatus.textContent=mediaErrorMsg(bgMusic,"bg-music.mp3");
     });
     audio.addEventListener("timeupdate",()=>{
       if(audio.duration){
