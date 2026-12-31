@@ -79,7 +79,7 @@
   <div class="sky-bg"></div><div class="galaxy-swirl"></div><canvas id="fxCanvas"></canvas>
   <button class="sound-btn" id="soundToggle" type="button" aria-label="الصوت">🔊</button>
 
-  <audio id="bgMusic" src="./bg-music.mp3" loop preload="auto"></audio>
+  <audio id="bgMusic" src="https://github.com/zjw6gcz68f-arch/my-anniversary/releases/download/v1.0/bg-music.mp3" crossorigin="anonymous" loop preload="metadata"></audio>
 
   <section class="lock-screen" id="lockScreen">
     <h1 class="lock-title">اكتب الرمز</h1><p class="lock-sub">اليوم اللي بدينا فيه</p>
@@ -110,7 +110,7 @@
       <button class="play-btn" id="playBtn" type="button">▶</button>
       <div class="player-note">شغّلها والقمر يدور لكِ</div>
       <div class="audio-status" id="audioStatus"></div>
-      <audio id="audioPlayer" src="./song.mp3" preload="auto"></audio>
+      <audio id="audioPlayer" src="https://github.com/zjw6gcz68f-arch/my-anniversary/releases/download/v1.0/song.mp3" crossorigin="anonymous" preload="metadata"></audio>
     </section>
   </main>
 
@@ -199,8 +199,9 @@
     playBtn.addEventListener("click",()=>{
       if(audio.paused){
         bgMusic.pause();
+        audioStatus.textContent="جاري التحميل...";
         audio.play().catch(()=>{
-          audioStatus.textContent="تعذر تشغيل song.mp3 — تحقق من الملف في GitHub";
+          audioStatus.textContent="تعذر تشغيل song.mp3 — تحقق من رابط Release v1.0";
         });
       }else{
         audio.pause();
@@ -224,10 +225,10 @@
       audioStatus.textContent="";
     });
     audio.addEventListener("error",()=>{
-      audioStatus.textContent="خطأ في تحميل song.mp3";
+      audioStatus.textContent="خطأ في تحميل song.mp3 من Release";
     });
     bgMusic.addEventListener("error",()=>{
-      audioStatus.textContent="تعذر تحميل bg-music.mp3";
+      audioStatus.textContent="تعذر تحميل bg-music.mp3 من Release";
     });
     audio.addEventListener("timeupdate",()=>{
       if(audio.duration){
