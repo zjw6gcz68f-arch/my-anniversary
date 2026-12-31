@@ -1,477 +1,126 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بدايتنا - زينب ✨</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            background: #06030a url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=1400') no-repeat center center/cover fixed;
-            color: #fff;
-            font-family: 'Cairo', sans-serif;
-            text-align: center;
-            overflow-x: hidden;
-            min-height: 100vh;
-        }
-        .overlay {
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(circle at center, rgba(25, 15, 35, 0.35), rgba(5, 2, 10, 0.82));
-            z-index: -1;
-        }
-        .screen {
-            display: none;
-            min-height: 100vh;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 30px 20px;
-            animation: fadeIn 0.8s ease;
-        }
-        .active { display: flex; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #fff); }
-            50% { transform: scale(1.25); filter: drop-shadow(0 0 16px #ffb864); }
-        }
-
-        /* الشاشة 1: القفل */
-        .passcode-container {
-            background: rgba(15, 10, 22, 0.65);
-            padding: 30px 22px;
-            border-radius: 24px;
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 184, 100, 0.25);
-            max-width: 360px;
-            width: 100%;
-        }
-        .dots {
-            display: flex;
-            gap: 9px;
-            margin: 22px 0;
-            justify-content: center;
-            direction: ltr;
-        }
-        .dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.15);
-            border: 1px solid #ffb864;
-            transition: 0.2s;
-        }
-        .dot.filled {
-            background: #ffb864;
-            box-shadow: 0 0 10px rgba(255, 184, 100, 0.7);
-        }
-        .keypad {
-            display: grid;
-            grid-template-columns: repeat(3, 72px);
-            gap: 15px;
-            justify-content: center;
-            margin-top: 15px;
-            direction: ltr;
-        }
-        .key {
-            width: 72px;
-            height: 72px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 184, 100, 0.3);
-            background: rgba(255, 255, 255, 0.04);
-            color: #fff;
-            font-size: 24px;
-            font-family: 'Cairo', sans-serif;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .key:active { background: rgba(255, 184, 100, 0.35); transform: scale(0.95); }
-
-        /* الأزرار المشتركة */
-        .next-btn {
-            background: rgba(255, 184, 100, 0.12);
-            border: 1px solid #ffb864;
-            color: #ffb864;
-            padding: 10px 28px;
-            border-radius: 25px;
-            cursor: pointer;
-            font-family: 'Cairo', sans-serif;
-            font-size: 16px;
-            margin-top: 30px;
-            transition: 0.3s;
-        }
-        .next-btn:hover { background: #ffb864; color: #000; }
-
-        /* الشاشة 2: التهنئة */
-        .date-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 42px;
-            color: #f5dfb8;
-            letter-spacing: 2px;
-            margin: 0 0 12px;
-        }
-
-        /* الشاشة 3: العداد */
-        .counter-circle-wrap {
-            position: relative;
-            width: 280px;
-            height: 280px;
-            margin: 25px auto 15px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .ring {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 184, 100, 0.25);
-        }
-        .center-circle {
-            width: 155px;
-            height: 155px;
-            border-radius: 50%;
-            background: rgba(20, 12, 24, 0.75);
-            border: 2px solid #ffb864;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 0 30px rgba(255, 184, 100, 0.25);
-        }
-        .days-num { font-size: 40px; font-weight: 700; color: #fff; line-height: 1.1; }
-        .mini-badge {
-            position: absolute;
-            width: 74px;
-            height: 74px;
-            border-radius: 50%;
-            background: rgba(25, 15, 28, 0.85);
-            border: 1px solid rgba(255, 184, 100, 0.45);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-        .mini-badge .val { font-size: 20px; font-weight: 700; color: #f5dfb8; line-height: 1.1; }
-        .mini-badge .lbl { font-size: 11px; color: #ccc; }
-        .b-hours { right: -10px; top: 45px; }
-        .b-secs  { left: -10px; top: 45px; }
-        .b-mins  { bottom: -10px; }
-
-        /* الشاشة 4: الرسالة */
-        .letter-card {
-            background: rgba(20, 12, 22, 0.72);
-            border: 1px solid rgba(255, 184, 100, 0.25);
-            border-radius: 22px;
-            padding: 28px 22px;
-            max-width: 420px;
-            width: 100%;
-            line-height: 2.1;
-            font-size: 17px;
-            color: #f8ece0;
-            backdrop-filter: blur(10px);
-        }
-
-        /* الشاشة 5: النجمة التفاعلية والقلب */
-        .heart-svg { width: 290px; height: 270px; margin: 15px 0; cursor: pointer; }
-        .heart-lines { opacity: 0; transition: opacity 1s ease; }
-        .heart-lines.show { opacity: 1; }
-        .star-node { fill: #f5dfb8; cursor: pointer; transition: 0.25s; }
-        .star-node:hover { transform: scale(1.2); }
-        .center-star { fill: #fff; animation: pulse 2s infinite; }
-
-        /* الشاشة 6: مشغل الأغنية */
-        .vinyl {
-            width: 220px;
-            height: 220px;
-            border-radius: 50%;
-            border: 16px solid #d4a652;
-            background: url('https://images.unsplash.com/photo-1532960401447-7dd05bef20b0?q=80&w=500') center/cover;
-            margin: 22px auto;
-            box-shadow: 0 0 35px rgba(212, 166, 82, 0.35);
-            animation: spin 12s linear infinite;
-            animation-play-state: paused;
-        }
-        .play-btn {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            background: #e2b86d;
-            border: none;
-            font-size: 24px;
-            color: #000;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: 0.2s;
-        }
-        .play-btn:active { transform: scale(0.94); }
-        .progress-wrap {
-            width: 260px;
-            margin: 15px auto 5px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            direction: ltr;
-            font-size: 12px;
-            color: #ccc;
-        }
-        .progress-wrap input[type="range"] { flex: 1; accent-color: #e2b86d; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بدايتنا — زينب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#070506; --gold:#e6c68a; --card:rgba(26,16,18,.74); --border:rgba(230,198,138,.24); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:#f6efe9; font-family:'Cairo',sans-serif; overflow-x:hidden; min-height:100dvh; touch-action:manipulation; }
+    .sky-bg { position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 24%,rgba(196,146,98,.22),transparent 46%),radial-gradient(ellipse at 25% 70%,rgba(122,54,68,.22),transparent 52%),radial-gradient(circle at 50% 50%,#140d0f 0%,#070506 78%); pointer-events:none; }
+    .galaxy-swirl { position:fixed; inset:-12%; z-index:1; opacity:.42; background:conic-gradient(from 180deg at 50% 45%,transparent 0deg,rgba(230,198,138,.16) 75deg,transparent 175deg,rgba(185,108,118,.14) 260deg,transparent 360deg); filter:blur(36px); transform:rotate(-18deg) scale(1.25); pointer-events:none; }
+    canvas#fxCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
+    .sound-btn { position:fixed; top:16px; left:16px; z-index:50; width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:rgba(24,15,17,.78); color:var(--gold); display:none; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(8px); }
+    .sound-btn.visible { display:flex; }
+    .lock-screen { position:relative; z-index:10; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 20px 40px; }
+    .lock-screen.hidden { display:none; }
+    .lock-title { font-family:'Aref Ruqaa',serif; font-size:clamp(2rem,7vw,2.7rem); margin:0 0 4px; font-weight:700; }
+    .lock-sub { font-size:.95rem; color:rgba(246,239,233,.72); margin:0 0 28px; }
+    .pin-slots { display:flex; gap:10px; margin-bottom:34px; direction:ltr; }
+    .pin-slot { width:24px; height:28px; border-bottom:2px solid rgba(230,198,138,.35); display:flex; align-items:center; justify-content:center; }
+    .pin-slot.filled { border-bottom-color:var(--gold); }
+    .pin-slot.filled::after { content:""; width:8px; height:8px; border-radius:50%; background:var(--gold); }
+    .keypad { display:grid; grid-template-columns:repeat(3,74px); gap:16px 22px; direction:ltr; }
+    .key-btn { width:74px; height:74px; border-radius:50%; border:1px solid rgba(230,198,138,.16); background:rgba(29,17,20,.66); color:#f7f0ea; font-size:1.65rem; font-weight:600; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; }
+    .key-btn.pressed { transform:scale(.92); background:rgba(230,198,138,.22); border-color:var(--gold); }
+    .key-empty { pointer-events:none; }
+    .shake { animation:shakeX .32s ease; }
+    @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px)} 50%{transform:translateX(9px)} 75%{transform:translateX(-6px)} }
+    .story { position:relative; z-index:10; display:none; flex-direction:column; align-items:center; padding-bottom:90px; }
+    .story.active { display:flex; }
+    .section { width:100%; max-width:520px; min-height:94dvh; padding:72px 22px 48px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; opacity:0; transform:translateY(26px); transition:opacity .65s ease,transform .65s ease; }
+    .section.in-view { opacity:1; transform:translateY(0); }
+    .hero-date { font-family:'Cormorant Garamond',serif; font-size:clamp(2.8rem,11vw,4.1rem); color:var(--gold); margin:0 0 8px; direction:ltr; }
+    .hero-greeting { font-family:'Aref Ruqaa',serif; font-size:clamp(1.7rem,6.2vw,2.3rem); margin:0 0 42px; }
+    .scroll-cue { margin-top:24px; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--gold); font-family:'Aref Ruqaa',serif; font-size:1.55rem; }
+    .arrow-bounce { font-family:'Cairo',sans-serif; font-size:1.35rem; animation:bounceDown 1.6s infinite; }
+    @keyframes bounceDown { 0%,100%{transform:translateY(0);opacity:.65} 50%{transform:translateY(8px);opacity:1} }
+    .counter-title,.letter-heading,.constellation-title,.player-title { font-family:'Aref Ruqaa',serif; font-size:2.25rem; margin:0 0 12px; }
+    .counter-sub,.constellation-hint { color:rgba(246,239,233,.78); margin:0 0 22px; }
+    .orbit-wrap { position:relative; width:310px; height:310px; display:flex; align-items:center; justify-content:center; margin:6px 0 20px; }
+    .orbit-ring,.orbit-arc { position:absolute; inset:28px; border-radius:50%; }
+    .orbit-ring { border:1px solid rgba(230,198,138,.25); }
+    .orbit-arc { border:2px solid transparent; border-top-color:var(--gold); animation:spinSlow 18s linear infinite; }
+    @keyframes spinSlow { to{transform:rotate(360deg)} }
+    .center-days { width:152px; height:152px; border-radius:50%; background:rgba(14,9,11,.92); border:1px solid rgba(230,198,138,.55); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; }
+    .center-days .num { font-size:2.55rem; font-weight:700; line-height:1.05; }
+    .center-days .lbl { font-size:.92rem; color:var(--gold); }
+    .sat { position:absolute; width:78px; height:78px; border-radius:50%; background:rgba(34,20,23,.9); border:1px solid var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:3; }
+    .sat.hours { top:68px; right:0; } .sat.secs { top:68px; left:0; } .sat.mins { bottom:6px; left:50%; transform:translateX(-50%); }
+    .sat .num { font-size:1.25rem; font-weight:700; } .sat .lbl { font-size:.75rem; color:rgba(246,239,233,.72); }
+    .elapsed-text { font-family:'Aref Ruqaa',serif; font-size:1.45rem; color:#f4e6d4; margin-top:8px; }
+    .letter-card { width:100%; background:var(--card); border:1px solid var(--border); border-radius:24px; padding:28px 22px; backdrop-filter:blur(10px); }
+    .letter-card p { font-family:'Aref Ruqaa',serif; font-size:1.38rem; line-height:1.95; margin:0 0 14px; }
+    .heart-stage { position:relative; width:330px; height:310px; }
+    .heart-stage svg { width:100%; height:100%; overflow:visible; }
+    .star-node { cursor:pointer; }
+    .heart-reveal { margin-top:12px; min-height:64px; font-family:'Aref Ruqaa',serif; font-size:1.65rem; color:var(--gold); opacity:0; transform:translateY(10px); transition:.45s ease; }
+    .heart-reveal.shown { opacity:1; transform:translateY(0); }
+    .vinyl-wrap { position:relative; width:248px; height:248px; border-radius:50%; background:repeating-radial-gradient(circle at center,#c89d54 0 3px,#a87b36 3px 7px); display:flex; align-items:center; justify-content:center; padding:46px; margin-bottom:20px; }
+    .vinyl-wrap.spinning { animation:spinVinyl 9s linear infinite; }
+    @keyframes spinVinyl { to{transform:rotate(360deg)} }
+    .moon-disc { width:100%; height:100%; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 32% 30%,#f4ebd9 0%,#cfc3ae 55%,#7d7365 100%); }
+    .moon-disc img { width:100%; height:100%; object-fit:cover; display:block; }
+    .song-name { font-family:'Aref Ruqaa',serif; font-size:1.65rem; margin:0 0 14px; color:#f6e7cf; }
+    .progress-bar { width:min(340px,88vw); height:4px; background:rgba(230,198,138,.25); border-radius:99px; overflow:hidden; margin-bottom:8px; cursor:pointer; }
+    .progress-fill { height:100%; width:0%; background:var(--gold); }
+    .time-row { width:min(340px,88vw); display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:18px; direction:ltr; }
+    .play-btn { width:68px; height:68px; border-radius:50%; border:none; background:var(--gold); color:#160e0a; font-size:1.5rem; cursor:pointer; }
+    .player-note { margin-top:14px; font-family:'Aref Ruqaa',serif; font-size:1.25rem; color:rgba(246,239,233,.78); }
+  </style>
 </head>
 <body>
-    <div class="overlay"></div>
-
-    <!-- الشاشة 1: الرمز السري -->
-    <div id="screen1" class="screen active">
-        <div class="passcode-container">
-            <h2 style="margin: 0 0 6px;">اكتب الرمز</h2>
-            <p style="color: #e2c598; font-size: 14px; margin: 0;">اليوم اللي بدينا فيه (11 12 2025)</p>
-            <div class="dots">
-                <div class="dot" id="d1"></div>
-                <div class="dot" id="d2"></div>
-                <div class="dot" id="d3"></div>
-                <div class="dot" id="d4"></div>
-                <div class="dot" id="d5"></div>
-                <div class="dot" id="d6"></div>
-                <div class="dot" id="d7"></div>
-                <div class="dot" id="d8"></div>
-            </div>
-            <div class="keypad">
-                <button class="key" onclick="press(1)">1</button>
-                <button class="key" onclick="press(2)">2</button>
-                <button class="key" onclick="press(3)">3</button>
-                <button class="key" onclick="press(4)">4</button>
-                <button class="key" onclick="press(5)">5</button>
-                <button class="key" onclick="press(6)">6</button>
-                <button class="key" onclick="press(7)">7</button>
-                <button class="key" onclick="press(8)">8</button>
-                <button class="key" onclick="press(9)">9</button>
-                <button class="key" onclick="clearCode()">⌫</button>
-                <button class="key" onclick="press(0)">0</button>
-            </div>
-        </div>
+  <div class="sky-bg"></div><div class="galaxy-swirl"></div><canvas id="fxCanvas"></canvas>
+  <button class="sound-btn" id="soundToggle" aria-label="الصوت">🔊</button>
+  <section class="lock-screen" id="lockScreen">
+    <h1 class="lock-title">اكتب الرمز</h1><p class="lock-sub">اليوم اللي بدينا فيه</p>
+    <div class="pin-slots" id="pinSlots"><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div></div>
+    <div class="keypad" id="keypad">
+      <button class="key-btn" data-key="1">1</button><button class="key-btn" data-key="2">2</button><button class="key-btn" data-key="3">3</button>
+      <button class="key-btn" data-key="4">4</button><button class="key-btn" data-key="5">5</button><button class="key-btn" data-key="6">6</button>
+      <button class="key-btn" data-key="7">7</button><button class="key-btn" data-key="8">8</button><button class="key-btn" data-key="9">9</button>
+      <div class="key-empty"></div><button class="key-btn" data-key="0">0</button><button class="key-btn" data-key="back">⌫</button>
     </div>
-
-    <!-- الشاشة 2: التهنئة -->
-    <div id="screen2" class="screen">
-        <h1 class="date-title">01 Jan 2027</h1>
-        <h2 style="font-size: 28px; margin: 0;">كل عام وأنتِ بخير يا زينب</h2>
-        <button class="next-btn" onclick="nextScreen(3)">بدايتنا ↓</button>
-    </div>
-
-    <!-- الشاشة 3: العداد -->
-    <div id="screen3" class="screen">
-        <h2 style="font-size: 32px; margin: 0;">بدايتنا</h2>
-        <p style="color: #e2c598; margin: 6px 0 0;">سوا من 11-12-2025</p>
-
-        <div class="counter-circle-wrap">
-            <div class="ring"></div>
-            <div class="center-circle">
-                <span class="days-num" id="days-count">0</span>
-                <span style="color:#e2c598; font-size:14px;">يوم</span>
-            </div>
-            <div class="mini-badge b-hours">
-                <span class="val" id="hours-count">0</span>
-                <span class="lbl">ساعة</span>
-            </div>
-            <div class="mini-badge b-secs">
-                <span class="val" id="secs-count">0</span>
-                <span class="lbl">ثانية</span>
-            </div>
-            <div class="mini-badge b-mins">
-                <span class="val" id="mins-count">0</span>
-                <span class="lbl">دقيقة</span>
-            </div>
-        </div>
-
-        <p id="ymd-detail" style="font-size: 18px; color: #f5dfb8; margin-top: 15px;"></p>
-        <button class="next-btn" onclick="nextScreen(4)">رسالتي لك ↓</button>
-    </div>
-
-    <!-- الشاشة 4: الرسالة -->
-    <div id="screen4" class="screen">
-        <h2 style="font-size: 30px; margin-bottom: 18px;">رسالتي لك</h2>
-        <div class="letter-card">
-            حبيبتي زينب، أتمنى لكِ عام جديد سعيد حافل بالإنجازات والمسرات، وأتمنى ما تنعاد عليكِ الأيام السيئة من السنة الماضية.<br><br>
-            وكمان أتمنى لنا سنة خفيفة علينا أنا وأنتِ، ومليانة بكل شي لطيف.<br><br>
-            وأتمنى من كل قلبي إن باقي السنين الجاية نكون فيها مع بعض، ونحتفل بكل يوم يمر وإحنا مبسوطين وعايشين.<br><br>
-            ما أعرف كمان إيش أقول وبإيش رح أنهي كلامي، بس والله مبسوط جداً إني معكِ وإن لي بقلبكِ مكان، وأحبكِ دايماً يا زينب.
-        </div>
-        <button class="next-btn" onclick="nextScreen(5)">التالي ↓</button>
-    </div>
-
-    <!-- الشاشة 5: تدري؟ (النجمة والقلب) -->
-    <div id="screen5" class="screen">
-        <h2 style="font-size: 32px; margin: 0;">تدري؟</h2>
-        <p id="star-hint" style="color: #ccc; margin: 8px 0 0;">المس النجمة اللي تلمع</p>
-
-        <svg class="heart-svg" viewBox="0 0 100 95" onclick="revealHeart()">
-            <path id="heart-path" class="heart-lines"
-                  d="M 50 28 C 40 12, 10 15, 10 40 C 10 64, 50 88, 50 88 C 50 88, 90 64, 90 40 C 90 15, 60 12, 50 28 Z"
-                  fill="rgba(180, 90, 95, 0.22)" stroke="#e07b7f" stroke-width="1.2"/>
-            <circle cx="50" cy="28" r="2.2" class="star-node"/>
-            <circle cx="33" cy="14" r="2.2" class="star-node"/>
-            <circle cx="67" cy="14" r="2.2" class="star-node"/>
-            <circle cx="17" cy="22" r="2.2" class="star-node"/>
-            <circle cx="83" cy="22" r="2.2" class="star-node"/>
-            <circle cx="10" cy="40" r="2.2" class="star-node"/>
-            <circle cx="90" cy="40" r="2.2" class="star-node"/>
-            <circle cx="22" cy="60" r="2.2" class="star-node"/>
-            <circle cx="78" cy="60" r="2.2" class="star-node"/>
-            <circle cx="50" cy="88" r="2.5" class="star-node"/>
-            <path d="M50 38 L52 44 L58 46 L52 48 L50 54 L48 48 L42 46 L48 44 Z" class="center-star"/>
-        </svg>
-
-        <h3 id="love-msg" style="opacity: 0; transition: 1s; color: #f5dfb8; margin: 10px 0 0;">تدري إني أحبكِ يا زينب؟</h3>
-        <button class="next-btn" onclick="nextScreen(6)">أغنية لك 🎵</button>
-    </div>
-
-    <!-- الشاشة 6: مشغل الأغنية -->
-    <div id="screen6" class="screen">
-        <h2 style="font-size: 30px; margin: 0;">أغنية لك</h2>
-        <div class="vinyl" id="vinyl"></div>
-        <h3 style="margin: 8px 0 4px; color: #f5dfb8;">ليلة راس السنة نعيشها أنت وأنا</h3>
-
-        <div class="progress-wrap">
-            <span id="cur-time">0:00</span>
-            <input type="range" id="seek-bar" value="0" min="0" max="100" oninput="seekAudio()">
-            <span id="dur-time">0:00</span>
-        </div>
-
-        <button class="play-btn" id="playBtn" onclick="toggleMusic()">▶</button>
-        <p style="color: #aaa; font-size: 13px; margin-top: 12px;">شغّلها والقمر يدور لك</p>
-
-        <!-- ضع ملف الأغنية بجانب index.html وسمّه song.mp3 -->
-        <audio id="myAudio" src="song.mp3"></audio>
-    </div>
-
-    <script>
-        // الرمز السري: 11122025 (11 12 2025)
-        const CORRECT_CODE = "11122025";
-        const CODE_LENGTH = CORRECT_CODE.length;
-        let currentInput = "";
-        let timerInterval = null;
-
-        function press(num) {
-            if (currentInput.length < CODE_LENGTH) {
-                currentInput += num;
-                document.getElementById(`d${currentInput.length}`).classList.add('filled');
-                if (currentInput.length === CODE_LENGTH) {
-                    if (currentInput === CORRECT_CODE) {
-                        setTimeout(() => {
-                            nextScreen(2);
-                            startCounter();
-                        }, 350);
-                    } else {
-                        setTimeout(clearCode, 500);
-                    }
-                }
-            }
-        }
-
-        function clearCode() {
-            currentInput = "";
-            for (let i = 1; i <= CODE_LENGTH; i++) {
-                document.getElementById(`d${i}`).classList.remove('filled');
-            }
-        }
-
-        function nextScreen(num) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(`screen${num}`).classList.add('active');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function startCounter() {
-            if (timerInterval) return;
-            const start = new Date("2025-12-11T00:00:00");
-            const update = () => {
-                const now = new Date();
-                const diff = Math.max(0, now - start);
-
-                const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-                const mins = Math.floor((diff / (1000 * 60)) % 60);
-                const secs = Math.floor((diff / 1000) % 60);
-
-                document.getElementById('days-count').innerText = totalDays;
-                document.getElementById('hours-count').innerText = String(hours).padStart(2, '0');
-                document.getElementById('mins-count').innerText = String(mins).padStart(2, '0');
-                document.getElementById('secs-count').innerText = String(secs).padStart(2, '0');
-
-                let years = now.getFullYear() - start.getFullYear();
-                let months = now.getMonth() - start.getMonth();
-                let days = now.getDate() - start.getDate();
-
-                if (days < 0) {
-                    months--;
-                    const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-                    days += prevMonth.getDate();
-                }
-                if (months < 0) {
-                    years--;
-                    months += 12;
-                }
-                document.getElementById('ymd-detail').innerText =
-                    `${years} سنة و ${months} شهور و ${days} يوم`;
-            };
-            update();
-            timerInterval = setInterval(update, 1000);
-        }
-
-        function revealHeart() {
-            document.getElementById('heart-path').classList.add('show');
-            document.getElementById('love-msg').style.opacity = 1;
-            document.getElementById('star-hint').innerText = "المس أي نجمة وتطلع لك رسالتها";
-        }
-
-        const audio = document.getElementById('myAudio');
-        const vinyl = document.getElementById('vinyl');
-        const playBtn = document.getElementById('playBtn');
-        const seekBar = document.getElementById('seek-bar');
-
-        function fmt(sec) {
-            if (isNaN(sec)) return "0:00";
-            const m = Math.floor(sec / 60);
-            const s = Math.floor(sec % 60);
-            return `${m}:${String(s).padStart(2, '0')}`;
-        }
-
-        function toggleMusic() {
-            if (audio.paused) {
-                audio.play();
-                vinyl.style.animationPlayState = 'running';
-                playBtn.innerText = "⏸";
-            } else {
-                audio.pause();
-                vinyl.style.animationPlayState = 'paused';
-                playBtn.innerText = "▶";
-            }
-        }
-
-        audio.addEventListener('timeupdate', () => {
-            if (audio.duration) {
-                seekBar.value = (audio.currentTime / audio.duration) * 100;
-                document.getElementById('cur-time').innerText = fmt(audio.currentTime);
-                document.getElementById('dur-time').innerText = fmt(audio.duration);
-            }
-        });
-
-        function seekAudio() {
-            if (audio.duration) {
-                audio.currentTime = (seekBar.value / 100) * audio.duration;
-            }
-        }
-    </script>
+  </section>
+  <main class="story" id="story">
+    <section class="section in-view"><div class="hero-date">11 Dec 2025</div><h2 class="hero-greeting">كل عام وأنتِ بخير يا زينب</h2><div class="scroll-cue"><span class="arrow-bounce">↓</span><span>بدايتنا</span></div></section>
+    <section class="section"><h2 class="counter-title">بدايتنا</h2><p class="counter-sub">سوا من 11-12-2025</p><div class="orbit-wrap"><div class="orbit-ring"></div><div class="orbit-arc"></div><div class="center-days"><span class="num" id="daysCount">0</span><span class="lbl">يوم</span></div><div class="sat hours"><span class="num" id="hoursCount">0</span><span class="lbl">ساعة</span></div><div class="sat secs"><span class="num" id="secsCount">0</span><span class="lbl">ثانية</span></div><div class="sat mins"><span class="num" id="minsCount">0</span><span class="lbl">دقيقة</span></div></div><div class="elapsed-text" id="elapsedText"></div></section>
+    <section class="section"><h2 class="letter-heading">رسالتي لكِ</h2><div class="letter-card"><p>زينب، أتمنى لكِ عاماً جديداً سعيداً حافلاً باللحظات الحلوة والراحة، وأتمنى ما تنعاد عليكِ الأيام الثقيلة من السنة الماضية.</p><p>كمان أتمنى لنا سنة خفيفة علينا أنا وأنتِ، مليانة بكل شيء لطيف وقريب للقلب.</p><p>أتمنى من كل قلبي أن تكون باقي السنين الجاية إحنا فيها مع بعض، ونحتفل بكل يوم يمر وإحنا مبسوطين.</p><p>والله مبسوط جداً إني معاكِ، وإن لكِ في قلبي مكان ثابت دايماً.</p></div></section>
+    <section class="section"><h2 class="constellation-title">تدري؟</h2><p class="constellation-hint" id="starHint">المس النجمة اللي تلمع</p><div class="heart-stage"><svg viewBox="0 0 320 300" id="heartSvg"><polygon id="heartFill" points="160,82 204,45 268,68 295,126 266,184 160,276 54,184 25,126 52,68 116,45" fill="rgba(217,122,140,0)"/><polyline id="heartLines" points="" fill="none" stroke="#e57d92" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><g id="starsGroup"></g></svg></div><div class="heart-reveal" id="heartReveal">تدري إني أحبكِ؟</div></section>
+    <section class="section"><h2 class="player-title">أغنية لكِ</h2><div class="vinyl-wrap" id="vinyl"><div class="moon-disc"><img src="https://images.unsplash.com/photo-1532960401447-7dd05bef20b0?q=80&w=700" alt="القمر" /></div></div><div class="song-name">ليلة راس السنة نعيشها أنت وأنا</div><div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div><div class="time-row"><span id="currentTime">0:00</span><span id="durationTime">0:00</span></div><button class="play-btn" id="playBtn">▶</button><div class="player-note">شغّلها والقمر يدور لكِ</div><audio id="audioPlayer" src="song.mp3" preload="metadata"></audio></section>
+  </main>
+  <script>
+    const PASSCODE="11122025",START_DATE=new Date(2025,11,11,0,0,0);
+    let entered="",nextIndex=0,completed=false,sparks=[];
+    const slots=[...document.querySelectorAll(".pin-slot")],lockScreen=document.getElementById("lockScreen"),story=document.getElementById("story"),soundToggle=document.getElementById("soundToggle"),audio=document.getElementById("audioPlayer");
+    const renderPin=()=>slots.forEach((s,i)=>s.classList.toggle("filled",i<entered.length));
+    const unlock=()=>{burstFireworks(7);lockScreen.classList.add("hidden");story.classList.add("active");soundToggle.classList.add("visible");audio.play().catch(()=>{});updatePlayIcon();observeSections();};
+    document.getElementById("keypad").addEventListener("pointerdown",e=>{const btn=e.target.closest(".key-btn");if(!btn)return;e.preventDefault();const k=btn.dataset.key;btn.classList.add("pressed");setTimeout(()=>btn.classList.remove("pressed"),110);if(k==="back"){entered=entered.slice(0,-1);renderPin();return;}if(entered.length<PASSCODE.length){entered+=k;renderPin();}if(entered.length===PASSCODE.length){if(entered===PASSCODE)setTimeout(unlock,120);else{const ps=document.getElementById("pinSlots");ps.classList.add("shake");setTimeout(()=>{ps.classList.remove("shake");entered="";renderPin();},340);}}});
+    function updateCounter(){const now=new Date(),diff=Math.max(0,now-START_DATE),t=Math.floor(diff/1000);document.getElementById("daysCount").textContent=Math.floor(t/86400);document.getElementById("hoursCount").textContent=Math.floor((t%86400)/3600);document.getElementById("minsCount").textContent=Math.floor((t%3600)/60);document.getElementById("secsCount").textContent=t%60;let y=now.getFullYear()-START_DATE.getFullYear(),m=now.getMonth()-START_DATE.getMonth(),d=now.getDate()-START_DATE.getDate();if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}if(m<0){y--;m+=12;}const p=[];if(y>0)p.push(`${y} ${y===1?"سنة":"سنوات"}`);if(m>0)p.push(`${m} ${m===1?"شهر":"شهور"}`);p.push(`${d} ${d===1?"يوم":"أيام"}`);document.getElementById("elapsedText").textContent=p.join(" و ");}
+    updateCounter();setInterval(updateCounter,1000);
+    function observeSections(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in-view");}),{threshold:.16});document.querySelectorAll(".section").forEach(s=>io.observe(s));}
+    const heartPoints=[{x:160,y:82,word:"أنتِ"},{x:204,y:45,word:"أجمل"},{x:268,y:68,word:"صدفة"},{x:295,y:126,word:"في"},{x:266,y:184,word:"عمري"},{x:160,y:276,word:"يا"},{x:54,y:184,word:"زينب"},{x:25,y:126,word:"ودايماً"},{x:52,y:68,word:"في"},{x:116,y:45,word:"قلبي"}];
+    const starsGroup=document.getElementById("starsGroup"),heartLines=document.getElementById("heartLines"),heartFill=document.getElementById("heartFill"),starHint=document.getElementById("starHint"),heartReveal=document.getElementById("heartReveal"),starEls=[];
+    const starPath=(cx,cy,ro,ri)=>{let d="";for(let i=0;i<8;i++){const r=i%2===0?ro:ri,a=i*Math.PI/4;d+=(i?"L":"M")+(cx+Math.cos(a)*r).toFixed(1)+","+(cy+Math.sin(a)*r).toFixed(1);}return d+" Z";};
+    heartPoints.forEach((pt,i)=>{const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.classList.add("star-node");const hit=document.createElementNS("http://www.w3.org/2000/svg","circle");hit.setAttribute("cx",pt.x);hit.setAttribute("cy",pt.y);hit.setAttribute("r",22);hit.setAttribute("fill","transparent");const star=document.createElementNS("http://www.w3.org/2000/svg","path");star.setAttribute("d",starPath(pt.x,pt.y,13,4));star.setAttribute("fill",i===0?"#fff":"#e6c68a");star.setAttribute("opacity",i===0?"1":".78");g.append(hit,star);g.addEventListener("pointerdown",e=>{e.preventDefault();if(!completed){if(i!==nextIndex)return;nextIndex++;const dr=heartPoints.slice(0,nextIndex).map(p=>`${p.x},${p.y}`);if(nextIndex===heartPoints.length){dr.push(`${heartPoints[0].x},${heartPoints[0].y}`);completed=true;heartFill.setAttribute("fill","rgba(217,122,140,.24)");starHint.textContent="المس أي نجمة وترجع لكِ كلمتها";heartReveal.classList.add("shown");burstFireworks(6);}else{starEls[nextIndex].setAttribute("fill","#fff");starEls[nextIndex].setAttribute("opacity","1");}heartLines.setAttribute("points",dr.join(" "));star.setAttribute("fill","#f7c4cf");}else{starHint.textContent=`نجمة "${pt.word}"`;heartReveal.textContent=`${pt.word} — تدري إني أحبكِ؟`;heartReveal.classList.add("shown");}});starEls.push(star);starsGroup.appendChild(g);});
+    const playBtn=document.getElementById("playBtn"),vinyl=document.getElementById("vinyl"),progressFill=document.getElementById("progressFill"),progressBar=document.getElementById("progressBar"),currentTimeEl=document.getElementById("currentTime"),durationTimeEl=document.getElementById("durationTime");
+    const fmt=s=>!isFinite(s)?"0:00":`${Math.floor(s/60)}:${Math.floor(s%60)<10?"0":""}${Math.floor(s%60)}`;
+    function updatePlayIcon(){const p=!audio.paused;playBtn.textContent=p?"❚❚":"▶";vinyl.classList.toggle("spinning",p);soundToggle.textContent=audio.muted?"🔇":"🔊";}
+    playBtn.addEventListener("pointerdown",e=>{e.preventDefault();audio.paused?audio.play().catch(()=>{}):audio.pause();updatePlayIcon();});
+    soundToggle.addEventListener("pointerdown",e=>{e.preventDefault();audio.muted=!audio.muted;updatePlayIcon();});
+    audio.addEventListener("timeupdate",()=>{if(audio.duration){progressFill.style.width=`${(audio.currentTime/audio.duration)*100}%`;currentTimeEl.textContent=fmt(audio.currentTime);durationTimeEl.textContent=fmt(audio.duration);}});
+    audio.addEventListener("play",updatePlayIcon);audio.addEventListener("pause",updatePlayIcon);
+    progressBar.addEventListener("pointerdown",e=>{if(!audio.duration)return;const r=progressBar.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;});
+    const canvas=document.getElementById("fxCanvas"),ctx=canvas.getContext("2d");
+    const resizeCanvas=()=>{canvas.width=innerWidth;canvas.height=innerHeight;};resizeCanvas();addEventListener("resize",resizeCanvas);
+    function burstFireworks(c=2){const cols=["#e6c68a","#f5deb3","#e57d92","#fff3d6"];for(let b=0;b<c;b++){const cx=Math.random()*canvas.width*.8+canvas.width*.1,cy=Math.random()*canvas.height*.45+canvas.height*.1,col=cols[b%cols.length];for(let i=0;i<32;i++){const a=Math.PI*2*i/32,sp=Math.random()*2.9+1.2;sparks.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,alpha:1,color:col});}}}
+    setInterval(()=>{if(story.classList.contains("active"))burstFireworks(1);},2200);
+    (function loopFx(){ctx.clearRect(0,0,canvas.width,canvas.height);sparks=sparks.filter(p=>p.alpha>.02);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.alpha*=.965;ctx.globalAlpha=p.alpha;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,2.1,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;requestAnimationFrame(loopFx);})();
+  </script>
 </body>
 </html>
