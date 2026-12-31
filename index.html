@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بدايتنا - زينب ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #06030a url('https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?q=80&w=1400') no-repeat center center/cover fixed;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            text-align: center;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(25, 15, 35, 0.35), rgba(5, 2, 10, 0.82));
+            z-index: -1;
+        }
+        .screen {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            animation: fadeIn 0.8s ease;
+        }
+        .active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px #fff); }
+            50% { transform: scale(1.25); filter: drop-shadow(0 0 16px #ffb864); }
+        }
+
+        /* الشاشة 1: القفل */
+        .passcode-container {
+            background: rgba(15, 10, 22, 0.65);
+            padding: 30px 22px;
+            border-radius: 24px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 184, 100, 0.25);
+            max-width: 360px;
+            width: 100%;
+        }
+        .dots {
+            display: flex;
+            gap: 9px;
+            margin: 22px 0;
+            justify-content: center;
+            direction: ltr;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid #ffb864;
+            transition: 0.2s;
+        }
+        .dot.filled {
+            background: #ffb864;
+            box-shadow: 0 0 10px rgba(255, 184, 100, 0.7);
+        }
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 72px);
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+            direction: ltr;
+        }
+        .key {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 184, 100, 0.3);
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            font-size: 24px;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .key:active { background: rgba(255, 184, 100, 0.35); transform: scale(0.95); }
+
+        /* الأزرار المشتركة */
+        .next-btn {
+            background: rgba(255, 184, 100, 0.12);
+            border: 1px solid #ffb864;
+            color: #ffb864;
+            padding: 10px 28px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 16px;
+            margin-top: 30px;
+            transition: 0.3s;
+        }
+        .next-btn:hover { background: #ffb864; color: #000; }
+
+        /* الشاشة 2: التهنئة */
+        .date-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            color: #f5dfb8;
+            letter-spacing: 2px;
+            margin: 0 0 12px;
+        }
+
+        /* الشاشة 3: العداد */
+        .counter-circle-wrap {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 25px auto 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 184, 100, 0.25);
+        }
+        .center-circle {
+            width: 155px;
+            height: 155px;
+            border-radius: 50%;
+            background: rgba(20, 12, 24, 0.75);
+            border: 2px solid #ffb864;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(255, 184, 100, 0.25);
+        }
+        .days-num { font-size: 40px; font-weight: 700; color: #fff; line-height: 1.1; }
+        .mini-badge {
+            position: absolute;
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: rgba(25, 15, 28, 0.85);
+            border: 1px solid rgba(255, 184, 100, 0.45);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .mini-badge .val { font-size: 20px; font-weight: 700; color: #f5dfb8; line-height: 1.1; }
+        .mini-badge .lbl { font-size: 11px; color: #ccc; }
+        .b-hours { right: -10px; top: 45px; }
+        .b-secs  { left: -10px; top: 45px; }
+        .b-mins  { bottom: -10px; }
+
+        /* الشاشة 4: الرسالة */
+        .letter-card {
+            background: rgba(20, 12, 22, 0.72);
+            border: 1px solid rgba(255, 184, 100, 0.25);
+            border-radius: 22px;
+            padding: 28px 22px;
+            max-width: 420px;
+            width: 100%;
+            line-height: 2.1;
+            font-size: 17px;
+            color: #f8ece0;
+            backdrop-filter: blur(10px);
+        }
+
+        /* الشاشة 5: النجمة التفاعلية والقلب */
+        .heart-svg { width: 290px; height: 270px; margin: 15px 0; cursor: pointer; }
+        .heart-lines { opacity: 0; transition: opacity 1s ease; }
+        .heart-lines.show { opacity: 1; }
+        .star-node { fill: #f5dfb8; cursor: pointer; transition: 0.25s; }
+        .star-node:hover { transform: scale(1.2); }
+        .center-star { fill: #fff; animation: pulse 2s infinite; }
+
+        /* الشاشة 6: مشغل الأغنية */
+        .vinyl {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: 16px solid #d4a652;
+            background: url('https://images.unsplash.com/photo-1532960401447-7dd05bef20b0?q=80&w=500') center/cover;
+            margin: 22px auto;
+            box-shadow: 0 0 35px rgba(212, 166, 82, 0.35);
+            animation: spin 12s linear infinite;
+            animation-play-state: paused;
+        }
+        .play-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #e2b86d;
+            border: none;
+            font-size: 24px;
+            color: #000;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+        .play-btn:active { transform: scale(0.94); }
+        .progress-wrap {
+            width: 260px;
+            margin: 15px auto 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            direction: ltr;
+            font-size: 12px;
+            color: #ccc;
+        }
+        .progress-wrap input[type="range"] { flex: 1; accent-color: #e2b86d; }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <!-- الشاشة 1: الرمز السري -->
+    <div id="screen1" class="screen active">
+        <div class="passcode-container">
+            <h2 style="margin: 0 0 6px;">اكتب الرمز</h2>
+            <p style="color: #e2c598; font-size: 14px; margin: 0;">اليوم اللي بدينا فيه (11 12 2025)</p>
+            <div class="dots">
+                <div class="dot" id="d1"></div>
+                <div class="dot" id="d2"></div>
+                <div class="dot" id="d3"></div>
+                <div class="dot" id="d4"></div>
+                <div class="dot" id="d5"></div>
+                <div class="dot" id="d6"></div>
+                <div class="dot" id="d7"></div>
+                <div class="dot" id="d8"></div>
+            </div>
+            <div class="keypad">
+                <button class="key" onclick="press(1)">1</button>
+                <button class="key" onclick="press(2)">2</button>
+                <button class="key" onclick="press(3)">3</button>
+                <button class="key" onclick="press(4)">4</button>
+                <button class="key" onclick="press(5)">5</button>
+                <button class="key" onclick="press(6)">6</button>
+                <button class="key" onclick="press(7)">7</button>
+                <button class="key" onclick="press(8)">8</button>
+                <button class="key" onclick="press(9)">9</button>
+                <button class="key" onclick="clearCode()">⌫</button>
+                <button class="key" onclick="press(0)">0</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشاشة 2: التهنئة -->
+    <div id="screen2" class="screen">
+        <h1 class="date-title">01 Jan 2027</h1>
+        <h2 style="font-size: 28px; margin: 0;">كل عام وأنتِ بخير يا زينب</h2>
+        <button class="next-btn" onclick="nextScreen(3)">بدايتنا ↓</button>
+    </div>
+
+    <!-- الشاشة 3: العداد -->
+    <div id="screen3" class="screen">
+        <h2 style="font-size: 32px; margin: 0;">بدايتنا</h2>
+        <p style="color: #e2c598; margin: 6px 0 0;">سوا من 11-12-2025</p>
+
+        <div class="counter-circle-wrap">
+            <div class="ring"></div>
+            <div class="center-circle">
+                <span class="days-num" id="days-count">0</span>
+                <span style="color:#e2c598; font-size:14px;">يوم</span>
+            </div>
+            <div class="mini-badge b-hours">
+                <span class="val" id="hours-count">0</span>
+                <span class="lbl">ساعة</span>
+            </div>
+            <div class="mini-badge b-secs">
+                <span class="val" id="secs-count">0</span>
+                <span class="lbl">ثانية</span>
+            </div>
+            <div class="mini-badge b-mins">
+                <span class="val" id="mins-count">0</span>
+                <span class="lbl">دقيقة</span>
+            </div>
+        </div>
+
+        <p id="ymd-detail" style="font-size: 18px; color: #f5dfb8; margin-top: 15px;"></p>
+        <button class="next-btn" onclick="nextScreen(4)">رسالتي لك ↓</button>
+    </div>
+
+    <!-- الشاشة 4: الرسالة -->
+    <div id="screen4" class="screen">
+        <h2 style="font-size: 30px; margin-bottom: 18px;">رسالتي لك</h2>
+        <div class="letter-card">
+            حبيبتي زينب، أتمنى لكِ عام جديد سعيد حافل بالإنجازات والمسرات، وأتمنى ما تنعاد عليكِ الأيام السيئة من السنة الماضية.<br><br>
+            وكمان أتمنى لنا سنة خفيفة علينا أنا وأنتِ، ومليانة بكل شي لطيف.<br><br>
+            وأتمنى من كل قلبي إن باقي السنين الجاية نكون فيها مع بعض، ونحتفل بكل يوم يمر وإحنا مبسوطين وعايشين.<br><br>
+            ما أعرف كمان إيش أقول وبإيش رح أنهي كلامي، بس والله مبسوط جداً إني معكِ وإن لي بقلبكِ مكان، وأحبكِ دايماً يا زينب.
+        </div>
+        <button class="next-btn" onclick="nextScreen(5)">التالي ↓</button>
+    </div>
+
+    <!-- الشاشة 5: تدري؟ (النجمة والقلب) -->
+    <div id="screen5" class="screen">
+        <h2 style="font-size: 32px; margin: 0;">تدري؟</h2>
+        <p id="star-hint" style="color: #ccc; margin: 8px 0 0;">المس النجمة اللي تلمع</p>
+
+        <svg class="heart-svg" viewBox="0 0 100 95" onclick="revealHeart()">
+            <path id="heart-path" class="heart-lines"
+                  d="M 50 28 C 40 12, 10 15, 10 40 C 10 64, 50 88, 50 88 C 50 88, 90 64, 90 40 C 90 15, 60 12, 50 28 Z"
+                  fill="rgba(180, 90, 95, 0.22)" stroke="#e07b7f" stroke-width="1.2"/>
+            <circle cx="50" cy="28" r="2.2" class="star-node"/>
+            <circle cx="33" cy="14" r="2.2" class="star-node"/>
+            <circle cx="67" cy="14" r="2.2" class="star-node"/>
+            <circle cx="17" cy="22" r="2.2" class="star-node"/>
+            <circle cx="83" cy="22" r="2.2" class="star-node"/>
+            <circle cx="10" cy="40" r="2.2" class="star-node"/>
+            <circle cx="90" cy="40" r="2.2" class="star-node"/>
+            <circle cx="22" cy="60" r="2.2" class="star-node"/>
+            <circle cx="78" cy="60" r="2.2" class="star-node"/>
+            <circle cx="50" cy="88" r="2.5" class="star-node"/>
+            <path d="M50 38 L52 44 L58 46 L52 48 L50 54 L48 48 L42 46 L48 44 Z" class="center-star"/>
+        </svg>
+
+        <h3 id="love-msg" style="opacity: 0; transition: 1s; color: #f5dfb8; margin: 10px 0 0;">تدري إني أحبكِ يا زينب؟</h3>
+        <button class="next-btn" onclick="nextScreen(6)">أغنية لك 🎵</button>
+    </div>
+
+    <!-- الشاشة 6: مشغل الأغنية -->
+    <div id="screen6" class="screen">
+        <h2 style="font-size: 30px; margin: 0;">أغنية لك</h2>
+        <div class="vinyl" id="vinyl"></div>
+        <h3 style="margin: 8px 0 4px; color: #f5dfb8;">ليلة راس السنة نعيشها أنت وأنا</h3>
+
+        <div class="progress-wrap">
+            <span id="cur-time">0:00</span>
+            <input type="range" id="seek-bar" value="0" min="0" max="100" oninput="seekAudio()">
+            <span id="dur-time">0:00</span>
+        </div>
+
+        <button class="play-btn" id="playBtn" onclick="toggleMusic()">▶</button>
+        <p style="color: #aaa; font-size: 13px; margin-top: 12px;">شغّلها والقمر يدور لك</p>
+
+        <!-- ضع ملف الأغنية بجانب index.html وسمّه song.mp3 -->
+        <audio id="myAudio" src="song.mp3"></audio>
+    </div>
+
+    <script>
+        // الرمز السري: 11122025 (11 12 2025)
+        const CORRECT_CODE = "11122025";
+        const CODE_LENGTH = CORRECT_CODE.length;
+        let currentInput = "";
+        let timerInterval = null;
+
+        function press(num) {
+            if (currentInput.length < CODE_LENGTH) {
+                currentInput += num;
+                document.getElementById(`d${currentInput.length}`).classList.add('filled');
+                if (currentInput.length === CODE_LENGTH) {
+                    if (currentInput === CORRECT_CODE) {
+                        setTimeout(() => {
+                            nextScreen(2);
+                            startCounter();
+                        }, 350);
+                    } else {
+                        setTimeout(clearCode, 500);
+                    }
+                }
+            }
+        }
+
+        function clearCode() {
+            currentInput = "";
+            for (let i = 1; i <= CODE_LENGTH; i++) {
+                document.getElementById(`d${i}`).classList.remove('filled');
+            }
+        }
+
+        function nextScreen(num) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen${num}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startCounter() {
+            if (timerInterval) return;
+            const start = new Date("2025-12-11T00:00:00");
+            const update = () => {
+                const now = new Date();
+                const diff = Math.max(0, now - start);
+
+                const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                document.getElementById('days-count').innerText = totalDays;
+                document.getElementById('hours-count').innerText = String(hours).padStart(2, '0');
+                document.getElementById('mins-count').innerText = String(mins).padStart(2, '0');
+                document.getElementById('secs-count').innerText = String(secs).padStart(2, '0');
+
+                let years = now.getFullYear() - start.getFullYear();
+                let months = now.getMonth() - start.getMonth();
+                let days = now.getDate() - start.getDate();
+
+                if (days < 0) {
+                    months--;
+                    const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                    days += prevMonth.getDate();
+                }
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+                document.getElementById('ymd-detail').innerText =
+                    `${years} سنة و ${months} شهور و ${days} يوم`;
+            };
+            update();
+            timerInterval = setInterval(update, 1000);
+        }
+
+        function revealHeart() {
+            document.getElementById('heart-path').classList.add('show');
+            document.getElementById('love-msg').style.opacity = 1;
+            document.getElementById('star-hint').innerText = "المس أي نجمة وتطلع لك رسالتها";
+        }
+
+        const audio = document.getElementById('myAudio');
+        const vinyl = document.getElementById('vinyl');
+        const playBtn = document.getElementById('playBtn');
+        const seekBar = document.getElementById('seek-bar');
+
+        function fmt(sec) {
+            if (isNaN(sec)) return "0:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        function toggleMusic() {
+            if (audio.paused) {
+                audio.play();
+                vinyl.style.animationPlayState = 'running';
+                playBtn.innerText = "⏸";
+            } else {
+                audio.pause();
+                vinyl.style.animationPlayState = 'paused';
+                playBtn.innerText = "▶";
+            }
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                seekBar.value = (audio.currentTime / audio.duration) * 100;
+                document.getElementById('cur-time').innerText = fmt(audio.currentTime);
+                document.getElementById('dur-time').innerText = fmt(audio.duration);
+            }
+        });
+
+        function seekAudio() {
+            if (audio.duration) {
+                audio.currentTime = (seekBar.value / 100) * audio.duration;
+            }
+        }
+    </script>
+</body>
+</html>
