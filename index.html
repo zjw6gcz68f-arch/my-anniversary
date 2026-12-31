@@ -72,23 +72,23 @@
     .time-row { width:min(340px,88vw); display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:18px; direction:ltr; }
     .play-btn { width:68px; height:68px; border-radius:50%; border:none; background:var(--gold); color:#160e0a; font-size:1.5rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .player-note { margin-top:14px; font-family:'Aref Ruqaa',serif; font-size:1.25rem; color:rgba(246,239,233,.78); }
+    .audio-status { margin-top:8px; font-size:.85rem; color:#e57d92; min-height:20px; }
   </style>
 </head>
 <body>
   <div class="sky-bg"></div><div class="galaxy-swirl"></div><canvas id="fxCanvas"></canvas>
-  <button class="sound-btn" id="soundToggle" aria-label="الصوت">🔊</button>
+  <button class="sound-btn" id="soundToggle" type="button" aria-label="الصوت">🔊</button>
 
-  <!-- موسيقى الخلفية الهادئة -->
-  <audio id="bgMusic" src="bg-music.mp3" loop preload="auto"></audio>
+  <audio id="bgMusic" src="./bg-music.mp3" loop preload="auto"></audio>
 
   <section class="lock-screen" id="lockScreen">
     <h1 class="lock-title">اكتب الرمز</h1><p class="lock-sub">اليوم اللي بدينا فيه</p>
     <div class="pin-slots" id="pinSlots"><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div></div>
     <div class="keypad" id="keypad">
-      <button class="key-btn" data-key="1">1</button><button class="key-btn" data-key="2">2</button><button class="key-btn" data-key="3">3</button>
-      <button class="key-btn" data-key="4">4</button><button class="key-btn" data-key="5">5</button><button class="key-btn" data-key="6">6</button>
-      <button class="key-btn" data-key="7">7</button><button class="key-btn" data-key="8">8</button><button class="key-btn" data-key="9">9</button>
-      <div class="key-empty"></div><button class="key-btn" data-key="0">0</button><button class="key-btn" data-key="back">⌫</button>
+      <button class="key-btn" type="button" data-key="1">1</button><button class="key-btn" type="button" data-key="2">2</button><button class="key-btn" type="button" data-key="3">3</button>
+      <button class="key-btn" type="button" data-key="4">4</button><button class="key-btn" type="button" data-key="5">5</button><button class="key-btn" type="button" data-key="6">6</button>
+      <button class="key-btn" type="button" data-key="7">7</button><button class="key-btn" type="button" data-key="8">8</button><button class="key-btn" type="button" data-key="9">9</button>
+      <div class="key-empty"></div><button class="key-btn" type="button" data-key="0">0</button><button class="key-btn" type="button" data-key="back">⌫</button>
     </div>
   </section>
 
@@ -107,18 +107,18 @@
       <div class="song-name">ليلة راس السنة نعيشها أنت وأنا</div>
       <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
       <div class="time-row"><span id="currentTime">0:00</span><span id="durationTime">0:00</span></div>
-      <button class="play-btn" id="playBtn">▶</button>
+      <button class="play-btn" id="playBtn" type="button">▶</button>
       <div class="player-note">شغّلها والقمر يدور لكِ</div>
-      <!-- الأغنية الرئيسية -->
-      <audio id="audioPlayer" src="song.mp3" preload="metadata"></audio>
+      <div class="audio-status" id="audioStatus"></div>
+      <audio id="audioPlayer" src="./song.mp3" preload="auto"></audio>
     </section>
   </main>
 
   <script>
     const PASSCODE="11122025",START_DATE=new Date(2025,11,11,0,0,0);
     let entered="",nextIndex=0,completed=false,sparks=[],isMuted=false;
-    const slots=[...document.querySelectorAll(".pin-slot")],lockScreen=document.getElementById("lockScreen"),story=document.getElementById("story"),soundToggle=document.getElementById("soundToggle"),audio=document.getElementById("audioPlayer"),bgMusic=document.getElementById("bgMusic");
-    bgMusic.volume = 0.25; // مستوى صوت الموسيقى الهادئة
+    const slots=[...document.querySelectorAll(".pin-slot")],lockScreen=document.getElementById("lockScreen"),story=document.getElementById("story"),soundToggle=document.getElementById("soundToggle"),audio=document.getElementById("audioPlayer"),bgMusic=document.getElementById("bgMusic"),audioStatus=document.getElementById("audioStatus");
+    bgMusic.volume = 0.25;
 
     const renderPin=()=>slots.forEach((s,i)=>s.classList.toggle("filled",i<entered.length));
     const unlock=()=>{
@@ -196,20 +196,20 @@
       soundToggle.textContent=isMuted?"🔇":"🔊";
     }
 
-    playBtn.addEventListener("pointerdown",e=>{
-      e.preventDefault();
+    playBtn.addEventListener("click",()=>{
       if(audio.paused){
-        bgMusic.pause(); // إيقاف الموسيقى الهادئة عند تشغيل الأغنية
-        audio.play().catch(()=>{});
+        bgMusic.pause();
+        audio.play().catch(()=>{
+          audioStatus.textContent="تعذر تشغيل song.mp3 — تحقق من الملف في GitHub";
+        });
       }else{
         audio.pause();
-        if(!isMuted) bgMusic.play().catch(()=>{}); // إعادة الموسيقى الهادئة عند إيقاف الأغنية
+        if(!isMuted) bgMusic.play().catch(()=>{});
       }
       updatePlayIcon();
     });
 
-    soundToggle.addEventListener("pointerdown",e=>{
-      e.preventDefault();
+    soundToggle.addEventListener("click",()=>{
       isMuted=!isMuted;
       audio.muted=isMuted;
       bgMusic.muted=isMuted;
@@ -219,6 +219,16 @@
       updatePlayIcon();
     });
 
+    audio.addEventListener("loadedmetadata",()=>{
+      durationTimeEl.textContent=fmt(audio.duration);
+      audioStatus.textContent="";
+    });
+    audio.addEventListener("error",()=>{
+      audioStatus.textContent="خطأ في تحميل song.mp3";
+    });
+    bgMusic.addEventListener("error",()=>{
+      audioStatus.textContent="تعذر تحميل bg-music.mp3";
+    });
     audio.addEventListener("timeupdate",()=>{
       if(audio.duration){
         progressFill.style.width=`${(audio.currentTime/audio.duration)*100}%`;
@@ -226,11 +236,11 @@
         durationTimeEl.textContent=fmt(audio.duration);
       }
     });
-    audio.addEventListener("play",()=>{ bgMusic.pause(); updatePlayIcon(); });
+    audio.addEventListener("play",()=>{ bgMusic.pause(); audioStatus.textContent=""; updatePlayIcon(); });
     audio.addEventListener("pause",()=>{ if(!isMuted && !audio.ended) bgMusic.play().catch(()=>{}); updatePlayIcon(); });
     audio.addEventListener("ended",()=>{ if(!isMuted) bgMusic.play().catch(()=>{}); updatePlayIcon(); });
 
-    progressBar.addEventListener("pointerdown",e=>{
+    progressBar.addEventListener("click",e=>{
       if(!audio.duration)return;
       const r=progressBar.getBoundingClientRect();
       audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;
