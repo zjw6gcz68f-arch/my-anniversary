@@ -61,22 +61,26 @@
     .star-node { cursor:pointer; }
     .heart-reveal { margin-top:12px; min-height:64px; font-family:'Aref Ruqaa',serif; font-size:1.65rem; color:var(--gold); opacity:0; transform:translateY(10px); transition:.45s ease; }
     .heart-reveal.shown { opacity:1; transform:translateY(0); }
-    .vinyl-wrap { position:relative; width:248px; height:248px; border-radius:50%; background:repeating-radial-gradient(circle at center,#c89d54 0 3px,#a87b36 3px 7px); display:flex; align-items:center; justify-content:center; padding:46px; margin-bottom:20px; }
-    .vinyl-wrap.spinning { animation:spinVinyl 9s linear infinite; }
+    .vinyl-wrap { position:relative; width:248px; height:248px; border-radius:50%; background:repeating-radial-gradient(circle at center,#d4ab63 0 2px,#9e7532 2px 5px); display:flex; align-items:center; justify-content:center; padding:44px; margin-bottom:20px; box-shadow:0 0 36px rgba(230,198,138,.18); }
+    .vinyl-wrap.spinning { animation:spinVinyl 12s linear infinite; }
     @keyframes spinVinyl { to{transform:rotate(360deg)} }
-    .moon-disc { width:100%; height:100%; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 32% 30%,#f4ebd9 0%,#cfc3ae 55%,#7d7365 100%); }
-    .moon-disc img { width:100%; height:100%; object-fit:cover; display:block; }
+    .moon-disc { width:100%; height:100%; border-radius:50%; overflow:hidden; border:2px solid #2b1e10; background:#d6cbb8; }
+    .moon-disc img { width:100%; height:100%; object-fit:cover; display:block; filter:contrast(1.08) brightness(1.05); }
     .song-name { font-family:'Aref Ruqaa',serif; font-size:1.65rem; margin:0 0 14px; color:#f6e7cf; }
     .progress-bar { width:min(340px,88vw); height:4px; background:rgba(230,198,138,.25); border-radius:99px; overflow:hidden; margin-bottom:8px; cursor:pointer; }
     .progress-fill { height:100%; width:0%; background:var(--gold); }
     .time-row { width:min(340px,88vw); display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:18px; direction:ltr; }
-    .play-btn { width:68px; height:68px; border-radius:50%; border:none; background:var(--gold); color:#160e0a; font-size:1.5rem; cursor:pointer; }
+    .play-btn { width:68px; height:68px; border-radius:50%; border:none; background:var(--gold); color:#160e0a; font-size:1.5rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .player-note { margin-top:14px; font-family:'Aref Ruqaa',serif; font-size:1.25rem; color:rgba(246,239,233,.78); }
   </style>
 </head>
 <body>
   <div class="sky-bg"></div><div class="galaxy-swirl"></div><canvas id="fxCanvas"></canvas>
   <button class="sound-btn" id="soundToggle" aria-label="الصوت">🔊</button>
+
+  <!-- موسيقى الخلفية الهادئة -->
+  <audio id="bgMusic" src="bg-music.mp3" loop preload="auto"></audio>
+
   <section class="lock-screen" id="lockScreen">
     <h1 class="lock-title">اكتب الرمز</h1><p class="lock-sub">اليوم اللي بدينا فيه</p>
     <div class="pin-slots" id="pinSlots"><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div><div class="pin-slot"></div></div>
@@ -87,35 +91,151 @@
       <div class="key-empty"></div><button class="key-btn" data-key="0">0</button><button class="key-btn" data-key="back">⌫</button>
     </div>
   </section>
+
   <main class="story" id="story">
     <section class="section in-view"><div class="hero-date">1 Jan 2027</div><h2 class="hero-greeting">كل عام وأنتِ بخير يا زينب</h2><div class="scroll-cue"><span class="arrow-bounce">↓</span><span>بدايتنا</span></div></section>
     <section class="section"><h2 class="counter-title">بدايتنا</h2><p class="counter-sub">سوا من 11-12-2025</p><div class="orbit-wrap"><div class="orbit-ring"></div><div class="orbit-arc"></div><div class="center-days"><span class="num" id="daysCount">0</span><span class="lbl">يوم</span></div><div class="sat hours"><span class="num" id="hoursCount">0</span><span class="lbl">ساعة</span></div><div class="sat secs"><span class="num" id="secsCount">0</span><span class="lbl">ثانية</span></div><div class="sat mins"><span class="num" id="minsCount">0</span><span class="lbl">دقيقة</span></div></div><div class="elapsed-text" id="elapsedText"></div></section>
     <section class="section"><h2 class="letter-heading">رسالتي لكِ</h2><div class="letter-card"><p>زينب، أتمنى لكِ عاماً جديداً سعيداً حافلاً باللحظات الحلوة والراحة، وأتمنى ما تنعاد عليكِ الأيام الثقيلة من السنة الماضية.</p><p>كمان أتمنى لنا سنة خفيفة علينا أنا وأنتِ، مليانة بكل شيء لطيف وقريب للقلب.</p><p>أتمنى من كل قلبي أن تكون باقي السنين الجاية إحنا فيها مع بعض، ونحتفل بكل يوم يمر وإحنا مبسوطين.</p><p>والله مبسوط جداً إني معاكِ، وإن لكِ في قلبي مكان ثابت دايماً.</p></div></section>
     <section class="section"><h2 class="constellation-title">تدري؟</h2><p class="constellation-hint" id="starHint">المس النجمة اللي تلمع</p><div class="heart-stage"><svg viewBox="0 0 320 300" id="heartSvg"><polygon id="heartFill" points="160,82 204,45 268,68 295,126 266,184 160,276 54,184 25,126 52,68 116,45" fill="rgba(217,122,140,0)"/><polyline id="heartLines" points="" fill="none" stroke="#e57d92" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><g id="starsGroup"></g></svg></div><div class="heart-reveal" id="heartReveal">تدري إني أحبكِ؟</div></section>
-    <section class="section"><h2 class="player-title">أغنية لكِ</h2><div class="vinyl-wrap" id="vinyl"><div class="moon-disc"><img src="https://images.unsplash.com/photo-1532960401447-7dd05bef20b0?q=80&w=700" alt="القمر" /></div></div><div class="song-name">ليلة راس السنة نعيشها أنت وأنا</div><div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div><div class="time-row"><span id="currentTime">0:00</span><span id="durationTime">0:00</span></div><button class="play-btn" id="playBtn">▶</button><div class="player-note">شغّلها والقمر يدور لكِ</div><audio id="audioPlayer" src="song.mp3" preload="metadata"></audio></section>
+    <section class="section">
+      <h2 class="player-title">أغنية لكِ</h2>
+      <div class="vinyl-wrap" id="vinyl">
+        <div class="moon-disc">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/FullMoon2010.jpg" alt="القمر" />
+        </div>
+      </div>
+      <div class="song-name">ليلة راس السنة نعيشها أنت وأنا</div>
+      <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="time-row"><span id="currentTime">0:00</span><span id="durationTime">0:00</span></div>
+      <button class="play-btn" id="playBtn">▶</button>
+      <div class="player-note">شغّلها والقمر يدور لكِ</div>
+      <!-- الأغنية الرئيسية -->
+      <audio id="audioPlayer" src="song.mp3" preload="metadata"></audio>
+    </section>
   </main>
+
   <script>
     const PASSCODE="11122025",START_DATE=new Date(2025,11,11,0,0,0);
-    let entered="",nextIndex=0,completed=false,sparks=[];
-    const slots=[...document.querySelectorAll(".pin-slot")],lockScreen=document.getElementById("lockScreen"),story=document.getElementById("story"),soundToggle=document.getElementById("soundToggle"),audio=document.getElementById("audioPlayer");
+    let entered="",nextIndex=0,completed=false,sparks=[],isMuted=false;
+    const slots=[...document.querySelectorAll(".pin-slot")],lockScreen=document.getElementById("lockScreen"),story=document.getElementById("story"),soundToggle=document.getElementById("soundToggle"),audio=document.getElementById("audioPlayer"),bgMusic=document.getElementById("bgMusic");
+    bgMusic.volume = 0.25; // مستوى صوت الموسيقى الهادئة
+
     const renderPin=()=>slots.forEach((s,i)=>s.classList.toggle("filled",i<entered.length));
-    const unlock=()=>{burstFireworks(7);lockScreen.classList.add("hidden");story.classList.add("active");soundToggle.classList.add("visible");audio.play().catch(()=>{});updatePlayIcon();observeSections();};
-    document.getElementById("keypad").addEventListener("pointerdown",e=>{const btn=e.target.closest(".key-btn");if(!btn)return;e.preventDefault();const k=btn.dataset.key;btn.classList.add("pressed");setTimeout(()=>btn.classList.remove("pressed"),110);if(k==="back"){entered=entered.slice(0,-1);renderPin();return;}if(entered.length<PASSCODE.length){entered+=k;renderPin();}if(entered.length===PASSCODE.length){if(entered===PASSCODE)setTimeout(unlock,120);else{const ps=document.getElementById("pinSlots");ps.classList.add("shake");setTimeout(()=>{ps.classList.remove("shake");entered="";renderPin();},340);}}});
-    function updateCounter(){const now=new Date(),diff=Math.max(0,now-START_DATE),t=Math.floor(diff/1000);document.getElementById("daysCount").textContent=Math.floor(t/86400);document.getElementById("hoursCount").textContent=Math.floor((t%86400)/3600);document.getElementById("minsCount").textContent=Math.floor((t%3600)/60);document.getElementById("secsCount").textContent=t%60;let y=now.getFullYear()-START_DATE.getFullYear(),m=now.getMonth()-START_DATE.getMonth(),d=now.getDate()-START_DATE.getDate();if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}if(m<0){y--;m+=12;}const p=[];if(y>0)p.push(`${y} ${y===1?"سنة":"سنوات"}`);if(m>0)p.push(`${m} ${m===1?"شهر":"شهور"}`);p.push(`${d} ${d===1?"يوم":"أيام"}`);document.getElementById("elapsedText").textContent=p.join(" و ");}
+    const unlock=()=>{
+      burstFireworks(7);
+      lockScreen.classList.add("hidden");
+      story.classList.add("active");
+      soundToggle.classList.add("visible");
+      if(audio.paused && !isMuted){ bgMusic.play().catch(()=>{}); }
+      updatePlayIcon();
+      observeSections();
+    };
+
+    document.getElementById("keypad").addEventListener("pointerdown",e=>{
+      const btn=e.target.closest(".key-btn");
+      if(!btn)return;
+      e.preventDefault();
+      const k=btn.dataset.key;
+      btn.classList.add("pressed");
+      setTimeout(()=>btn.classList.remove("pressed"),110);
+      if(k==="back"){entered=entered.slice(0,-1);renderPin();return;}
+      if(entered.length<PASSCODE.length){entered+=k;renderPin();}
+      if(entered.length===PASSCODE.length){
+        if(entered===PASSCODE)setTimeout(unlock,120);
+        else{const ps=document.getElementById("pinSlots");ps.classList.add("shake");setTimeout(()=>{ps.classList.remove("shake");entered="";renderPin();},340);}
+      }
+    });
+
+    function updateCounter(){
+      const now=new Date(),diff=Math.max(0,now-START_DATE),t=Math.floor(diff/1000);
+      document.getElementById("daysCount").textContent=Math.floor(t/86400);
+      document.getElementById("hoursCount").textContent=Math.floor((t%86400)/3600);
+      document.getElementById("minsCount").textContent=Math.floor((t%3600)/60);
+      document.getElementById("secsCount").textContent=t%60;
+      let y=now.getFullYear()-START_DATE.getFullYear(),m=now.getMonth()-START_DATE.getMonth(),d=now.getDate()-START_DATE.getDate();
+      if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+      if(m<0){y--;m+=12;}
+      const p=[];if(y>0)p.push(`${y} ${y===1?"سنة":"سنوات"}`);if(m>0)p.push(`${m} ${m===1?"شهر":"شهور"}`);p.push(`${d} ${d===1?"يوم":"أيام"}`);
+      document.getElementById("elapsedText").textContent=p.join(" و ");
+    }
     updateCounter();setInterval(updateCounter,1000);
-    function observeSections(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in-view");}),{threshold:.16});document.querySelectorAll(".section").forEach(s=>io.observe(s));}
+
+    function observeSections(){
+      const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in-view");}),{threshold:.16});
+      document.querySelectorAll(".section").forEach(s=>io.observe(s));
+    }
+
     const heartPoints=[{x:160,y:82,word:"أنتِ"},{x:204,y:45,word:"أجمل"},{x:268,y:68,word:"صدفة"},{x:295,y:126,word:"في"},{x:266,y:184,word:"عمري"},{x:160,y:276,word:"يا"},{x:54,y:184,word:"زينب"},{x:25,y:126,word:"ودايماً"},{x:52,y:68,word:"في"},{x:116,y:45,word:"قلبي"}];
     const starsGroup=document.getElementById("starsGroup"),heartLines=document.getElementById("heartLines"),heartFill=document.getElementById("heartFill"),starHint=document.getElementById("starHint"),heartReveal=document.getElementById("heartReveal"),starEls=[];
     const starPath=(cx,cy,ro,ri)=>{let d="";for(let i=0;i<8;i++){const r=i%2===0?ro:ri,a=i*Math.PI/4;d+=(i?"L":"M")+(cx+Math.cos(a)*r).toFixed(1)+","+(cy+Math.sin(a)*r).toFixed(1);}return d+" Z";};
-    heartPoints.forEach((pt,i)=>{const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.classList.add("star-node");const hit=document.createElementNS("http://www.w3.org/2000/svg","circle");hit.setAttribute("cx",pt.x);hit.setAttribute("cy",pt.y);hit.setAttribute("r",22);hit.setAttribute("fill","transparent");const star=document.createElementNS("http://www.w3.org/2000/svg","path");star.setAttribute("d",starPath(pt.x,pt.y,13,4));star.setAttribute("fill",i===0?"#fff":"#e6c68a");star.setAttribute("opacity",i===0?"1":".78");g.append(hit,star);g.addEventListener("pointerdown",e=>{e.preventDefault();if(!completed){if(i!==nextIndex)return;nextIndex++;const dr=heartPoints.slice(0,nextIndex).map(p=>`${p.x},${p.y}`);if(nextIndex===heartPoints.length){dr.push(`${heartPoints[0].x},${heartPoints[0].y}`);completed=true;heartFill.setAttribute("fill","rgba(217,122,140,.24)");starHint.textContent="المس أي نجمة وترجع لكِ كلمتها";heartReveal.classList.add("shown");burstFireworks(6);}else{starEls[nextIndex].setAttribute("fill","#fff");starEls[nextIndex].setAttribute("opacity","1");}heartLines.setAttribute("points",dr.join(" "));star.setAttribute("fill","#f7c4cf");}else{starHint.textContent=`نجمة "${pt.word}"`;heartReveal.textContent=`${pt.word} — تدري إني أحبكِ؟`;heartReveal.classList.add("shown");}});starEls.push(star);starsGroup.appendChild(g);});
+    heartPoints.forEach((pt,i)=>{
+      const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.classList.add("star-node");
+      const hit=document.createElementNS("http://www.w3.org/2000/svg","circle");hit.setAttribute("cx",pt.x);hit.setAttribute("cy",pt.y);hit.setAttribute("r",22);hit.setAttribute("fill","transparent");
+      const star=document.createElementNS("http://www.w3.org/2000/svg","path");star.setAttribute("d",starPath(pt.x,pt.y,13,4));star.setAttribute("fill",i===0?"#fff":"#e6c68a");star.setAttribute("opacity",i===0?"1":".78");
+      g.append(hit,star);
+      g.addEventListener("pointerdown",e=>{
+        e.preventDefault();
+        if(!completed){
+          if(i!==nextIndex)return;nextIndex++;
+          const dr=heartPoints.slice(0,nextIndex).map(p=>`${p.x},${p.y}`);
+          if(nextIndex===heartPoints.length){dr.push(`${heartPoints[0].x},${heartPoints[0].y}`);completed=true;heartFill.setAttribute("fill","rgba(217,122,140,.24)");starHint.textContent="المس أي نجمة وترجع لكِ كلمتها";heartReveal.classList.add("shown");burstFireworks(6);}
+          else{starEls[nextIndex].setAttribute("fill","#fff");starEls[nextIndex].setAttribute("opacity","1");}
+          heartLines.setAttribute("points",dr.join(" "));star.setAttribute("fill","#f7c4cf");
+        }else{starHint.textContent=`نجمة "${pt.word}"`;heartReveal.textContent=`${pt.word} — تدري إني أحبكِ؟`;heartReveal.classList.add("shown");}
+      });
+      starEls.push(star);starsGroup.appendChild(g);
+    });
+
     const playBtn=document.getElementById("playBtn"),vinyl=document.getElementById("vinyl"),progressFill=document.getElementById("progressFill"),progressBar=document.getElementById("progressBar"),currentTimeEl=document.getElementById("currentTime"),durationTimeEl=document.getElementById("durationTime");
     const fmt=s=>!isFinite(s)?"0:00":`${Math.floor(s/60)}:${Math.floor(s%60)<10?"0":""}${Math.floor(s%60)}`;
-    function updatePlayIcon(){const p=!audio.paused;playBtn.textContent=p?"❚❚":"▶";vinyl.classList.toggle("spinning",p);soundToggle.textContent=audio.muted?"🔇":"🔊";}
-    playBtn.addEventListener("pointerdown",e=>{e.preventDefault();audio.paused?audio.play().catch(()=>{}):audio.pause();updatePlayIcon();});
-    soundToggle.addEventListener("pointerdown",e=>{e.preventDefault();audio.muted=!audio.muted;updatePlayIcon();});
-    audio.addEventListener("timeupdate",()=>{if(audio.duration){progressFill.style.width=`${(audio.currentTime/audio.duration)*100}%`;currentTimeEl.textContent=fmt(audio.currentTime);durationTimeEl.textContent=fmt(audio.duration);}});
-    audio.addEventListener("play",updatePlayIcon);audio.addEventListener("pause",updatePlayIcon);
-    progressBar.addEventListener("pointerdown",e=>{if(!audio.duration)return;const r=progressBar.getBoundingClientRect();audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;});
+
+    function updatePlayIcon(){
+      const p=!audio.paused;
+      playBtn.textContent=p?"❚❚":"▶";
+      vinyl.classList.toggle("spinning",p);
+      soundToggle.textContent=isMuted?"🔇":"🔊";
+    }
+
+    playBtn.addEventListener("pointerdown",e=>{
+      e.preventDefault();
+      if(audio.paused){
+        bgMusic.pause(); // إيقاف الموسيقى الهادئة عند تشغيل الأغنية
+        audio.play().catch(()=>{});
+      }else{
+        audio.pause();
+        if(!isMuted) bgMusic.play().catch(()=>{}); // إعادة الموسيقى الهادئة عند إيقاف الأغنية
+      }
+      updatePlayIcon();
+    });
+
+    soundToggle.addEventListener("pointerdown",e=>{
+      e.preventDefault();
+      isMuted=!isMuted;
+      audio.muted=isMuted;
+      bgMusic.muted=isMuted;
+      if(!isMuted && audio.paused && story.classList.contains("active")){
+        bgMusic.play().catch(()=>{});
+      }
+      updatePlayIcon();
+    });
+
+    audio.addEventListener("timeupdate",()=>{
+      if(audio.duration){
+        progressFill.style.width=`${(audio.currentTime/audio.duration)*100}%`;
+        currentTimeEl.textContent=fmt(audio.currentTime);
+        durationTimeEl.textContent=fmt(audio.duration);
+      }
+    });
+    audio.addEventListener("play",()=>{ bgMusic.pause(); updatePlayIcon(); });
+    audio.addEventListener("pause",()=>{ if(!isMuted && !audio.ended) bgMusic.play().catch(()=>{}); updatePlayIcon(); });
+    audio.addEventListener("ended",()=>{ if(!isMuted) bgMusic.play().catch(()=>{}); updatePlayIcon(); });
+
+    progressBar.addEventListener("pointerdown",e=>{
+      if(!audio.duration)return;
+      const r=progressBar.getBoundingClientRect();
+      audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;
+    });
+
     const canvas=document.getElementById("fxCanvas"),ctx=canvas.getContext("2d");
     const resizeCanvas=()=>{canvas.width=innerWidth;canvas.height=innerHeight;};resizeCanvas();addEventListener("resize",resizeCanvas);
     function burstFireworks(c=2){const cols=["#e6c68a","#f5deb3","#e57d92","#fff3d6"];for(let b=0;b<c;b++){const cx=Math.random()*canvas.width*.8+canvas.width*.1,cy=Math.random()*canvas.height*.45+canvas.height*.1,col=cols[b%cols.length];for(let i=0;i<32;i++){const a=Math.PI*2*i/32,sp=Math.random()*2.9+1.2;sparks.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,alpha:1,color:col});}}}
