@@ -15,8 +15,6 @@
     .sky-bg { position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 24%,rgba(196,146,98,.22),transparent 46%),radial-gradient(ellipse at 25% 70%,rgba(122,54,68,.22),transparent 52%),radial-gradient(circle at 50% 50%,#140d0f 0%,#070506 78%); pointer-events:none; }
     .galaxy-swirl { position:fixed; inset:-12%; z-index:1; opacity:.42; background:conic-gradient(from 180deg at 50% 45%,transparent 0deg,rgba(230,198,138,.16) 75deg,transparent 175deg,rgba(185,108,118,.14) 260deg,transparent 360deg); filter:blur(36px); transform:rotate(-18deg) scale(1.25); pointer-events:none; }
     canvas#fxCanvas { position:fixed; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; }
-    .sound-btn { position:fixed; top:16px; left:16px; z-index:50; width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:rgba(24,15,17,.78); color:var(--gold); display:none; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(8px); }
-    .sound-btn.visible { display:flex; }
     .lock-screen { position:relative; z-index:10; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px 20px 40px; }
     .lock-screen.hidden { display:none; }
     .lock-title { font-family:'Aref Ruqaa',serif; font-size:clamp(2rem,7vw,2.7rem); margin:0 0 4px; font-weight:700; }
@@ -40,7 +38,7 @@
     .scroll-cue { margin-top:24px; display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--gold); font-family:'Aref Ruqaa',serif; font-size:1.55rem; }
     .arrow-bounce { font-family:'Cairo',sans-serif; font-size:1.35rem; animation:bounceDown 1.6s infinite; }
     @keyframes bounceDown { 0%,100%{transform:translateY(0);opacity:.65} 50%{transform:translateY(8px);opacity:1} }
-    .counter-title,.letter-heading,.constellation-title,.player-title { font-family:'Aref Ruqaa',serif; font-size:2.25rem; margin:0 0 12px; }
+    .counter-title,.letter-heading,.constellation-title { font-family:'Aref Ruqaa',serif; font-size:2.25rem; margin:0 0 12px; }
     .counter-sub,.constellation-hint { color:rgba(246,239,233,.78); margin:0 0 22px; }
     .orbit-wrap { position:relative; width:310px; height:310px; display:flex; align-items:center; justify-content:center; margin:6px 0 20px; }
     .orbit-ring,.orbit-arc { position:absolute; inset:28px; border-radius:50%; }
@@ -61,25 +59,10 @@
     .star-node { cursor:pointer; }
     .heart-reveal { margin-top:12px; min-height:64px; font-family:'Aref Ruqaa',serif; font-size:1.65rem; color:var(--gold); opacity:0; transform:translateY(10px); transition:.45s ease; }
     .heart-reveal.shown { opacity:1; transform:translateY(0); }
-    .vinyl-wrap { position:relative; width:248px; height:248px; border-radius:50%; background:repeating-radial-gradient(circle at center,#d4ab63 0 2px,#9e7532 2px 5px); display:flex; align-items:center; justify-content:center; padding:44px; margin-bottom:20px; box-shadow:0 0 36px rgba(230,198,138,.18); }
-    .vinyl-wrap.spinning { animation:spinVinyl 12s linear infinite; }
-    @keyframes spinVinyl { to{transform:rotate(360deg)} }
-    .moon-disc { width:100%; height:100%; border-radius:50%; overflow:hidden; border:2px solid #2b1e10; background:#d6cbb8; }
-    .moon-disc img { width:100%; height:100%; object-fit:cover; display:block; filter:contrast(1.08) brightness(1.05); }
-    .song-name { font-family:'Aref Ruqaa',serif; font-size:1.65rem; margin:0 0 14px; color:#f6e7cf; }
-    .progress-bar { width:min(340px,88vw); height:4px; background:rgba(230,198,138,.25); border-radius:99px; overflow:hidden; margin-bottom:8px; cursor:pointer; }
-    .progress-fill { height:100%; width:0%; background:var(--gold); }
-    .time-row { width:min(340px,88vw); display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:18px; direction:ltr; }
-    .play-btn { width:68px; height:68px; border-radius:50%; border:none; background:var(--gold); color:#160e0a; font-size:1.5rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-    .player-note { margin-top:14px; font-family:'Aref Ruqaa',serif; font-size:1.25rem; color:rgba(246,239,233,.78); }
-    .audio-status { margin-top:8px; font-size:.85rem; color:#e57d92; min-height:20px; }
   </style>
 </head>
 <body>
   <div class="sky-bg"></div><div class="galaxy-swirl"></div><canvas id="fxCanvas"></canvas>
-  <button class="sound-btn" id="soundToggle" type="button" aria-label="الصوت">🔊</button>
-
-  <audio id="bgMusic" src="./bg-music.mp3" loop preload="metadata" playsinline></audio>
 
   <section class="lock-screen" id="lockScreen">
     <h1 class="lock-title">اكتب الرمز</h1><p class="lock-sub">اليوم اللي بدينا فيه</p>
@@ -97,37 +80,18 @@
     <section class="section"><h2 class="counter-title">بدايتنا</h2><p class="counter-sub">سوا من 11-12-2025</p><div class="orbit-wrap"><div class="orbit-ring"></div><div class="orbit-arc"></div><div class="center-days"><span class="num" id="daysCount">0</span><span class="lbl">يوم</span></div><div class="sat hours"><span class="num" id="hoursCount">0</span><span class="lbl">ساعة</span></div><div class="sat secs"><span class="num" id="secsCount">0</span><span class="lbl">ثانية</span></div><div class="sat mins"><span class="num" id="minsCount">0</span><span class="lbl">دقيقة</span></div></div><div class="elapsed-text" id="elapsedText"></div></section>
     <section class="section"><h2 class="letter-heading">رسالتي لكِ</h2><div class="letter-card"><p>زينب، أتمنى لكِ عاماً جديداً سعيداً حافلاً باللحظات الحلوة والراحة، وأتمنى ما تنعاد عليكِ الأيام الثقيلة من السنة الماضية.</p><p>كمان أتمنى لنا سنة خفيفة علينا أنا وأنتِ، مليانة بكل شيء لطيف وقريب للقلب.</p><p>أتمنى من كل قلبي أن تكون باقي السنين الجاية إحنا فيها مع بعض، ونحتفل بكل يوم يمر وإحنا مبسوطين.</p><p>والله مبسوط جداً إني معاكِ، وإن لكِ في قلبي مكان ثابت دايماً.</p></div></section>
     <section class="section"><h2 class="constellation-title">تدري؟</h2><p class="constellation-hint" id="starHint">المس النجمة اللي تلمع</p><div class="heart-stage"><svg viewBox="0 0 320 300" id="heartSvg"><polygon id="heartFill" points="160,82 204,45 268,68 295,126 266,184 160,276 54,184 25,126 52,68 116,45" fill="rgba(217,122,140,0)"/><polyline id="heartLines" points="" fill="none" stroke="#e57d92" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><g id="starsGroup"></g></svg></div><div class="heart-reveal" id="heartReveal">تدري إني أحبكِ؟</div></section>
-    <section class="section">
-      <h2 class="player-title">أغنية لكِ</h2>
-      <div class="vinyl-wrap" id="vinyl">
-        <div class="moon-disc">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/FullMoon2010.jpg" alt="القمر" />
-        </div>
-      </div>
-      <div class="song-name">ليلة راس السنة نعيشها أنت وأنا</div>
-      <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="time-row"><span id="currentTime">0:00</span><span id="durationTime">0:00</span></div>
-      <button class="play-btn" id="playBtn" type="button">▶</button>
-      <div class="player-note">شغّلها والقمر يدور لكِ</div>
-      <div class="audio-status" id="audioStatus"></div>
-      <audio id="audioPlayer" src="./song.mp3" preload="metadata" playsinline></audio>
-    </section>
   </main>
 
   <script>
     const PASSCODE="11122025",START_DATE=new Date(2025,11,11,0,0,0);
-    let entered="",nextIndex=0,completed=false,sparks=[],isMuted=false;
-    const slots=[...document.querySelectorAll(".pin-slot")],lockScreen=document.getElementById("lockScreen"),story=document.getElementById("story"),soundToggle=document.getElementById("soundToggle"),audio=document.getElementById("audioPlayer"),bgMusic=document.getElementById("bgMusic"),audioStatus=document.getElementById("audioStatus");
-    bgMusic.volume = 0.25;
+    let entered="",nextIndex=0,completed=false,sparks=[];
+    const slots=[...document.querySelectorAll(".pin-slot")],lockScreen=document.getElementById("lockScreen"),story=document.getElementById("story");
 
     const renderPin=()=>slots.forEach((s,i)=>s.classList.toggle("filled",i<entered.length));
     const unlock=()=>{
       burstFireworks(7);
       lockScreen.classList.add("hidden");
       story.classList.add("active");
-      soundToggle.classList.add("visible");
-      if(audio.paused && !isMuted){ bgMusic.play().catch(()=>{}); }
-      updatePlayIcon();
       observeSections();
     };
 
@@ -184,76 +148,6 @@
         }else{starHint.textContent=`نجمة "${pt.word}"`;heartReveal.textContent=`${pt.word} — تدري إني أحبكِ؟`;heartReveal.classList.add("shown");}
       });
       starEls.push(star);starsGroup.appendChild(g);
-    });
-
-    const playBtn=document.getElementById("playBtn"),vinyl=document.getElementById("vinyl"),progressFill=document.getElementById("progressFill"),progressBar=document.getElementById("progressBar"),currentTimeEl=document.getElementById("currentTime"),durationTimeEl=document.getElementById("durationTime");
-    const fmt=s=>!isFinite(s)?"0:00":`${Math.floor(s/60)}:${Math.floor(s%60)<10?"0":""}${Math.floor(s%60)}`;
-    const mediaErrorMsg=(el,name)=>{
-      const code=el.error&&el.error.code;
-      if(code===2)return `خطأ شبكة أثناء تحميل ${name}`;
-      if(code===3)return `تعذر فك ترميز ${name}`;
-      if(code===4)return `تعذر الوصول إلى ${name} (تأكد من وجوده في نفس المجلد)`;
-      return `تعذر تحميل ${name}`;
-    };
-
-    function updatePlayIcon(){
-      const p=!audio.paused;
-      playBtn.textContent=p?"❚❚":"▶";
-      vinyl.classList.toggle("spinning",p);
-      soundToggle.textContent=isMuted?"🔇":"🔊";
-    }
-
-    playBtn.addEventListener("click",()=>{
-      if(audio.paused){
-        bgMusic.pause();
-        audioStatus.textContent="جاري التحميل...";
-        audio.play().catch(()=>{
-          audioStatus.textContent=mediaErrorMsg(audio,"song.mp3");
-          updatePlayIcon();
-        });
-      }else{
-        audio.pause();
-        if(!isMuted) bgMusic.play().catch(()=>{});
-      }
-      updatePlayIcon();
-    });
-
-    soundToggle.addEventListener("click",()=>{
-      isMuted=!isMuted;
-      audio.muted=isMuted;
-      bgMusic.muted=isMuted;
-      if(!isMuted && audio.paused && story.classList.contains("active")){
-        bgMusic.play().catch(()=>{});
-      }
-      updatePlayIcon();
-    });
-
-    audio.addEventListener("loadedmetadata",()=>{
-      durationTimeEl.textContent=fmt(audio.duration);
-      audioStatus.textContent="";
-    });
-    audio.addEventListener("error",()=>{
-      audioStatus.textContent=mediaErrorMsg(audio,"song.mp3");
-      updatePlayIcon();
-    });
-    bgMusic.addEventListener("error",()=>{
-      audioStatus.textContent=mediaErrorMsg(bgMusic,"bg-music.mp3");
-    });
-    audio.addEventListener("timeupdate",()=>{
-      if(audio.duration){
-        progressFill.style.width=`${(audio.currentTime/audio.duration)*100}%`;
-        currentTimeEl.textContent=fmt(audio.currentTime);
-        durationTimeEl.textContent=fmt(audio.duration);
-      }
-    });
-    audio.addEventListener("play",()=>{ bgMusic.pause(); audioStatus.textContent=""; updatePlayIcon(); });
-    audio.addEventListener("pause",()=>{ if(!isMuted && !audio.ended) bgMusic.play().catch(()=>{}); updatePlayIcon(); });
-    audio.addEventListener("ended",()=>{ if(!isMuted) bgMusic.play().catch(()=>{}); updatePlayIcon(); });
-
-    progressBar.addEventListener("click",e=>{
-      if(!audio.duration)return;
-      const r=progressBar.getBoundingClientRect();
-      audio.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*audio.duration;
     });
 
     const canvas=document.getElementById("fxCanvas"),ctx=canvas.getContext("2d");
